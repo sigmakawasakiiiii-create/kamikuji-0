@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>髪みくじ｜Øchoir</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+
+:root {
+  --cream: #faf6f0;
+  --gold: #c9a84c;
+  --gold-light: #e8d5a3;
+  --gold-pale: #f5edd8;
+  --dark: #1a1410;
+  --brown: #4a3728;
+  --red: #c0392b;
+  --text: #2c1810;
+  --muted: #8a7060;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── INTRO SCREEN ── */
+#screen-intro {
+  background: var(--dark);
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.intro-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 30%, rgba(201,168,76,0.08) 0%, transparent 50%);
+}
+
+.intro-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.intro-content {
+  position: relative;
+  text-align: center;
+  padding: 40px 24px;
+  animation: fadeUp 1s ease both;
+}
+
+.intro-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  margin-bottom: 40px;
+  text-transform: uppercase;
+}
+
+.intro-emblem {
+  width: 120px; height: 120px;
+  margin: 0 auto 32px;
+  position: relative;
+}
+
+.emblem-circle {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: rotateSlow 20s linear infinite;
+}
+
+.emblem-circle::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.2);
+}
+
+.emblem-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 42px;
+  color: var(--gold);
+  animation: rotateSlow 20s linear infinite reverse;
+  line-height: 1;
+}
+
+.intro-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+
+.intro-title span {
+  color: var(--gold);
+}
+
+.intro-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.15em;
+  margin-bottom: 48px;
+}
+
+.btn-start {
+  display: inline-block;
+  padding: 16px 48px;
+  background: linear-gradient(135deg, var(--gold), #a07830);
+  color: #fff;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+}
+
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+}
+
+.btn-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15));
+}
+
+.intro-note {
+  margin-top: 24px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.1em;
+}
+
+/* ── FORM SCREEN ── */
+#screen-form {
+  background: var(--cream);
+  padding: 0 0 60px;
+}
+
+.form-header {
+  background: var(--dark);
+  padding: 28px 24px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.form-header-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  margin-bottom: 4px;
+}
+
+.form-header-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: 0.15em;
+}
+
+.progress-bar {
+  background: rgba(255,255,255,0.1);
+  height: 3px;
+  margin-top: 20px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #e8c870);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+.form-body {
+  padding: 32px 20px 0;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* STEP */
+.step { display: none; animation: fadeUp 0.4s ease both; }
+.step.active { display: block; }
+
+.step-label {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  font-family: 'Noto Serif JP', serif;
+  margin-bottom: 6px;
+}
+
+.step-question {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.step-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* OPTIONS */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.options-grid.single { grid-template-columns: 1fr; }
+
+.option-btn {
+  background: #fff;
+  border: 1.5px solid #e8e0d4;
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.option-btn:hover {
+  border-color: var(--gold-light);
+  background: var(--gold-pale);
+}
+
+.option-btn.selected {
+  border-color: var(--gold);
+  background: var(--gold-pale);
+}
+
+.option-btn.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 8px; right: 10px;
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.option-icon {
+  font-size: 22px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.option-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dark);
+  line-height: 1.4;
+}
+
+.option-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* NAV */
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-next {
+  flex: 1;
+  padding: 16px;
+  background: var(--dark);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-next:hover { background: var(--brown); transform: translateY(-1px); }
+.btn-next:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+.btn-back {
+  padding: 16px 20px;
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid #e8e0d4;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: var(--gold-light); color: var(--brown); }
+
+/* ── LOADING SCREEN ── */
+#screen-loading {
+  background: var(--dark);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.loading-orb {
+  width: 100px; height: 100px;
+  position: relative;
+}
+
+.orb-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  animation: spinRing 2s linear infinite;
+}
+
+.orb-ring:nth-child(1) {
+  inset: 0;
+  border-top-color: var(--gold);
+}
+
+.orb-ring:nth-child(2) {
+  inset: 12px;
+  border-right-color: rgba(201,168,76,0.5);
+  animation-duration: 1.4s;
+  animation-direction: reverse;
+}
+
+.orb-ring:nth-child(3) {
+  inset: 24px;
+  border-bottom-color: rgba(201,168,76,0.3);
+  animation-duration: 1s;
+}
+
+.orb-center {
+  position: absolute;
+  inset: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold), transparent);
+  opacity: 0.6;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.loading-text {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 16px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.2em;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.loading-dots span {
+  animation: blink 1.5s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.3s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.6s; }
+
+/* ── RESULT SCREEN ── */
+#screen-result {
+  background: var(--cream);
+  min-height: 100vh;
+}
+
+.result-hero {
+  background: var(--dark);
+  padding: 40px 24px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.result-hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(201,168,76,0.15), transparent 70%);
+}
+
+.result-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.result-fortune-badge {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  padding: 6px 20px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.result-type-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.result-type-name span { color: var(--gold); }
+
+.result-emoji {
+  font-size: 56px;
+  margin: 16px 0;
+  display: block;
+  position: relative;
+  animation: float 3s ease-in-out infinite;
+}
+
+.result-fortune-level {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  position: relative;
+}
+
+.result-body {
+  padding: 32px 20px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.result-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid #f0e8dc;
+  box-shadow: 0 2px 16px rgba(74,55,40,0.06);
+}
+
+.result-card-label {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  font-family: 'Noto Serif JP', serif;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-card-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold-light);
+}
+
+.result-card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 8px;
+}
+
+.result-card-text {
+  font-size: 13px;
+  color: var(--brown);
+  line-height: 1.8;
+}
+
+.result-lucky {
+  background: linear-gradient(135deg, var(--gold-pale), #fdf8f0);
+  border: 1px solid var(--gold-light);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lucky-icon { font-size: 32px; flex-shrink: 0; }
+
+.lucky-label {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  font-family: 'Noto Serif JP', serif;
+  margin-bottom: 4px;
+}
+
+.lucky-text {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.result-menu-card {
+  background: var(--dark);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+.menu-label {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  font-family: 'Noto Serif JP', serif;
+  margin-bottom: 12px;
+}
+
+.menu-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.menu-desc {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+}
+
+.result-staff-note {
+  background: #fff8f0;
+  border: 1.5px dashed var(--gold-light);
+  border-radius: 8px;
+  padding: 16px 20px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.result-cta {
+  text-align: center;
+  padding: 0 0 20px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 0.8; transform: scale(1.1); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes resultReveal {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.result-animate {
+  animation: resultReveal 0.6s ease both;
+}
+
+.result-animate:nth-child(2) { animation-delay: 0.1s; }
+.result-animate:nth-child(3) { animation-delay: 0.2s; }
+.result-animate:nth-child(4) { animation-delay: 0.3s; }
+.result-animate:nth-child(5) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- ═══ INTRO ═══ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-bg"></div>
+  <div class="intro-lines"></div>
+  <div class="intro-content">
+    <div class="intro-logo">Øchoir</div>
+    <div class="intro-emblem">
+      <div class="emblem-circle">
+        <span class="emblem-kanji">髪</span>
+      </div>
+    </div>
+    <h1 class="intro-title">髪<span>みくじ</span></h1>
+    <p class="intro-sub">今日の髪の状態を診断します</p>
+    <button class="btn-start" onclick="startForm()">みくじを引く</button>
+    <p class="intro-note">所要時間 約2分</p>
+  </div>
+</div>
+
+<!-- ═══ FORM ═══ -->
+<div id="screen-form" class="screen">
+  <div class="form-header">
+    <div class="form-header-logo">Øchoir — 髪みくじ</div>
+    <div class="form-header-title">カウンセリング</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+  <div class="form-body">
+
+    <!-- STEP 1: 悩み -->
+    <div class="step active" id="step-1">
+      <div class="step-label">STEP 01 / 03</div>
+      <h2 class="step-question">今の髪で気になることを<br>教えてください</h2>
+      <p class="step-sub">当てはまるものをすべて選んでください</p>
+      <div class="options-grid">
+        <button class="option-btn" data-group="nayami" data-val="hirогari" onclick="toggleOption(this)">
+          <span class="option-icon">🌊</span>
+          <div class="option-text">広がる・まとまらない</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="uneri" onclick="toggleOption(this)">
+          <span class="option-icon">🌀</span>
+          <div class="option-text">うねる・くせがある</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="pasatsuki" onclick="toggleOption(this)">
+          <span class="option-icon">🍂</span>
+          <div class="option-text">パサつく・乾燥する</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="tsuya" onclick="toggleOption(this)">
+          <span class="option-icon">✨</span>
+          <div class="option-text">艶が欲しい</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="damage" onclick="toggleOption(this)">
+          <span class="option-icon">⚡</span>
+          <div class="option-text">ダメージが気になる</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="toizu" onclick="toggleOption(this)">
+          <span class="option-icon">☀️</span>
+          <div class="option-text">朝のスタイリングが大変</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="topi" onclick="toggleOption(this)">
+          <span class="option-icon">🌿</span>
+          <div class="option-text">頭皮が気になる</div>
+        </button>
+        <button class="option-btn" data-group="nayami" data-val="korean" onclick="toggleOption(this)">
+          <span class="option-icon">🌸</span>
+          <div class="option-text">韓国っぽい質感にしたい</div>
+        </button>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" id="next-1" onclick="nextStep(2)" disabled>次へ　→</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: 気分 -->
+    <div class="step" id="step-2">
+      <div class="step-label">STEP 02 / 03</div>
+      <h2 class="step-question">今日のサロンタイムに<br>求めることは？</h2>
+      <p class="step-sub">最もあてはまるものを1つ選んでください</p>
+      <div class="options-grid">
+        <button class="option-btn" data-group="kibun" data-val="relax" onclick="selectSingle(this, 'kibun')">
+          <span class="option-icon">🕯</span>
+          <div class="option-text">癒されたい</div>
+          <div class="option-sub">ゆったり過ごしたい</div>
+        </button>
+        <button class="option-btn" data-group="kibun" data-val="gohoubi" onclick="selectSingle(this, 'kibun')">
+          <span class="option-icon">🎁</span>
+          <div class="option-text">ご褒美感が欲しい</div>
+          <div class="option-sub">特別な体験をしたい</div>
+        </button>
+        <button class="option-btn" data-group="kibun" data-val="sukkiri" onclick="selectSingle(this, 'kibun')">
+          <span class="option-icon">💫</span>
+          <div class="option-text">スッキリしたい</div>
+          <div class="option-sub">気持ち切り替えたい</div>
+        </button>
+        <button class="option-btn" data-group="kibun" data-val="kiagari" onclick="selectSingle(this, 'kibun')">
+          <span class="option-icon">🔥</span>
+          <div class="option-text">テンション上げたい</div>
+          <div class="option-sub">気分を上げに来た</div>
+        </button>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="nextStep(1)">← 戻る</button>
+        <button class="btn-next" id="next-2" onclick="nextStep(3)" disabled>次へ　→</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: イメージ -->
+    <div class="step" id="step-3">
+      <div class="step-label">STEP 03 / 03</div>
+      <h2 class="step-question">なりたいイメージに<br>近いものは？</h2>
+      <p class="step-sub">当てはまるものをすべて選んでください</p>
+      <div class="options-grid">
+        <button class="option-btn" data-group="image" data-val="tsuyakami" onclick="toggleOption(this)">
+          <span class="option-icon">💎</span>
+          <div class="option-text">艶髪</div>
+        </button>
+        <button class="option-btn" data-group="image" data-val="yawaraka" onclick="toggleOption(this)">
+          <span class="option-icon">🌙</span>
+          <div class="option-text">柔らかい質感</div>
+        </button>
+        <button class="option-btn" data-group="image" data-val="asaraku" onclick="toggleOption(this)">
+          <span class="option-icon">☕</span>
+          <div class="option-text">朝ラク・時短</div>
+        </button>
+        <button class="option-btn" data-group="image" data-val="korea" onclick="toggleOption(this)">
+          <span class="option-icon">🌺</span>
+          <div class="option-text">韓国風</div>
+        </button>
+        <button class="option-btn" data-group="image" data-val="natural" onclick="toggleOption(this)">
+          <span class="option-icon">🍃</span>
+          <div class="option-text">ナチュラル</div>
+        </button>
+        <button class="option-btn" data-group="image" data-val="matome" onclick="toggleOption(this)">
+          <span class="option-icon">🎀</span>
+          <div class="option-text">まとまり重視</div>
+        </button>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="nextStep(2)">← 戻る</button>
+        <button class="btn-next" id="next-3" onclick="showResult()" disabled>みくじを開く　✦</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ LOADING ═══ -->
+<div id="screen-loading" class="screen">
+  <div class="loading-orb">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-center"></div>
+  </div>
+  <div class="loading-text">
+    髪の状態を診断中<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>
+</div>
+
+<!-- ═══ RESULT ═══ -->
+<div id="screen-result" class="screen">
+  <div class="result-hero">
+    <div class="result-hero-bg"></div>
+    <div class="result-logo">Øchoir — 髪みくじ 結果</div>
+    <div class="result-fortune-badge" id="result-fortune-badge">中吉◎</div>
+    <span class="result-emoji" id="result-emoji">🌊</span>
+    <div class="result-type-name" id="result-type-name">湿気<span>広がり</span>タイプ</div>
+    <div class="result-fortune-level" id="result-fortune-level">中吉</div>
+  </div>
+  <div class="result-body">
+    <div class="result-card result-animate">
+      <div class="result-card-label">今の髪の状態</div>
+      <div class="result-card-title" id="result-state-title">水分バランスが乱れやすい状態</div>
+      <div class="result-card-text" id="result-state-text">湿気や気温の変化で髪が膨らみやすく、広がり・表面パヤ毛が出やすい状態です。内部の水分が不均一になっているサインかもしれません。</div>
+    </div>
+
+    <div class="result-lucky result-animate">
+      <div class="lucky-icon" id="lucky-icon">🌿</div>
+      <div>
+        <div class="lucky-label">LUCKY CARE</div>
+        <div class="lucky-text" id="lucky-text">まとまり補修ケア</div>
+      </div>
+    </div>
+
+    <div class="result-menu-card result-animate">
+      <div class="menu-label">✦ 本日のおすすめメニュー</div>
+      <div class="menu-name" id="menu-name">トステア補修</div>
+      <div class="menu-desc" id="menu-desc">髪の内部から補修し、湿気に負けないまとまり髪へ。施術後から扱いやすさを実感できます。</div>
+    </div>
+
+    <div class="result-card result-animate">
+      <div class="result-card-label">ラッキー特典</div>
+      <div class="result-card-title" id="result-tokuten-title">頭皮リフレッシュ運UP！</div>
+      <div class="result-card-text" id="result-tokuten-text">アロマクイックスパ3minを無料でサービスします♪ スタッフにお声がけください◎</div>
+    </div>
+
+    <div class="result-staff-note result-animate">
+      📋 スタッフがこの結果をもとにご提案いたします<br>
+      そのままお待ちください◎
+    </div>
+
+    <div class="result-cta result-animate">
+      担当スタッフがまもなくご案内いたします
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const answers = { nayami: [], kibun: '', image: [] };
+const totalSteps = 3;
+let currentStep = 1;
+
+// ── RESULT DATA ──
+const resultTypes = {
+  hirогари: {
+    name: '湿気広がりタイプ',
+    nameHtml: '湿気<span>広がり</span>タイプ',
+    emoji: '🌊',
+    fortune: '中吉',
+    fortuneBadge: '中吉◎',
+    stateTitle: '水分バランスが乱れやすい状態',
+    stateText: '湿気や気温の変化で髪が膨らみやすく、広がり・表面パヤ毛が出やすい状態です。内部の水分が不均一になっているサインかもしれません。',
+    luckyIcon: '🌿',
+    luckyText: 'まとまり補修ケア',
+    menuName: 'トステア補修',
+    menuDesc: '髪の内部から補修し、湿気に負けないまとまり髪へ。施術後から扱いやすさを実感できます。',
+    toktenTitle: 'うるおい補給運UP！',
+    toktenText: '高保湿アウトバストリートメント体験を無料でサービスします♪ スタッフにお声がけください◎'
+  },
+  tsuya: {
+    name: '艶不足タイプ',
+    nameHtml: '艶<span>不足</span>タイプ',
+    emoji: '💎',
+    fortune: '大吉',
+    fortuneBadge: '大吉◎◎',
+    stateTitle: '髪の表面が光を反射しにくい状態',
+    stateText: 'キューティクルが乱れ、艶が出にくい状態です。内部の水分・油分バランスを整えることで、ツヤツヤとした髪に近づけます。',
+    luckyIcon: '✨',
+    luckyText: '艶出し水素ケア',
+    menuName: '水素艶ケア',
+    menuDesc: '水素の力で髪のダメージを内側から補修。鏡のような艶髪へと導きます。oggiotto Signatureランクアップのチャンスです◎',
+    toktenTitle: 'oggiotto Signatureへランクアップ◎',
+    toktenText: '本日は艶運が高めです！oggiotto Signatureへのランクアップをご提案できます♪ スタッフにご相談ください。'
+  },
+  damage: {
+    name: '内部乾燥タイプ',
+    nameHtml: '内部<span>乾燥</span>タイプ',
+    emoji: '⚡',
+    fortune: '小吉',
+    fortuneBadge: '小吉◎',
+    stateTitle: '髪の内部がダメージを受けている状態',
+    stateText: 'パサつきやダメージが重なり、髪の内部が乾燥しやすい状態です。集中的な補修ケアで、しっとりとした手触りを取り戻しましょう。',
+    luckyIcon: '💧',
+    luckyText: '集中補修ケア',
+    menuName: 'oggiotto集中補修',
+    menuDesc: '髪の芯まで補修成分を届けるoggiotto Signatureで、内側から潤いを回復。手触りが劇的に変わります。',
+    toktenTitle: 'ラッキーアロマ♪',
+    toktenText: 'アロマシャンプー変更サービスをご用意しています♪ お好みの香りで癒しをプラスしてください◎'
+  },
+  topi: {
+    name: '頭皮疲労タイプ',
+    nameHtml: '頭皮<span>疲労</span>タイプ',
+    emoji: '🌿',
+    fortune: '中吉',
+    fortuneBadge: '中吉◎',
+    stateTitle: '頭皮がお疲れ気味の状態',
+    stateText: '頭皮の血行が滞りやすく、疲れやコリが出やすい状態です。しっかりとしたヘッドスパで頭皮環境をリセットすることで、髪の土台から改善できます。',
+    luckyIcon: '🌺',
+    luckyText: 'ヘッドスパ・リセット',
+    menuName: 'アロマクレンジングスパ 15min',
+    menuDesc: 'アロマの香りで頭皮をしっかりクレンジング。15分で頭皮環境をリセットし、髪の土台から整えます。疲れた頭皮に一番おすすめのメニューです◎',
+    toktenTitle: '頭皮リフレッシュ運UP！',
+    toktenText: 'アロマクイックスパ3minを無料でサービスします♪ スタッフにお声がけください◎'
+  }
+};
+
+// ── LOGIC: タイプ判定 ──
+function judgeType() {
+  const n = answers.nayami;
+  if (n.includes('topi')) return 'topi';
+  if (n.includes('damage') || n.includes('pasatsuki')) return 'damage';
+  if (n.includes('tsuya')) return 'tsuya';
+  return 'hirогари';
+}
+
+// ── UI FUNCTIONS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startForm() {
+  showScreen('screen-form');
+  updateProgress(1);
+}
+
+function updateProgress(step) {
+  const pct = ((step - 1) / totalSteps) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function nextStep(step) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + step).classList.add('active');
+  currentStep = step;
+  updateProgress(step);
+  window.scrollTo(0, 0);
+}
+
+function toggleOption(btn) {
+  btn.classList.toggle('selected');
+  const group = btn.dataset.group;
+  const val = btn.dataset.val;
+  if (btn.classList.contains('selected')) {
+    if (!answers[group]) answers[group] = [];
+    if (!answers[group].includes(val)) answers[group].push(val);
+  } else {
+    answers[group] = answers[group].filter(v => v !== val);
+  }
+  // check next btn
+  const stepNum = btn.closest('.step').id.split('-')[1];
+  const nextBtn = document.getElementById('next-' + stepNum);
+  if (nextBtn) {
+    const anySelected = btn.closest('.step').querySelector('.option-btn.selected');
+    nextBtn.disabled = !anySelected;
+  }
+}
+
+function selectSingle(btn, group) {
+  btn.closest('.options-grid').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[group] = btn.dataset.val;
+  const stepNum = btn.closest('.step').id.split('-')[1];
+  const nextBtn = document.getElementById('next-' + stepNum);
+  if (nextBtn) nextBtn.disabled = false;
+}
+
+function showResult() {
+  showScreen('screen-loading');
+  setTimeout(() => {
+    const type = judgeType();
+    const data = resultTypes[type] || resultTypes['hirогари'];
+    document.getElementById('result-fortune-badge').textContent = data.fortuneBadge;
+    document.getElementById('result-emoji').textContent = data.emoji;
+    document.getElementById('result-type-name').innerHTML = data.nameHtml;
+    document.getElementById('result-fortune-level').textContent = data.fortune;
+    document.getElementById('result-state-title').textContent = data.stateTitle;
+    document.getElementById('result-state-text').textContent = data.stateText;
+    document.getElementById('lucky-icon').textContent = data.luckyIcon;
+    document.getElementById('lucky-text').textContent = data.luckyText;
+    document.getElementById('menu-name').textContent = data.menuName;
+    document.getElementById('menu-desc').textContent = data.menuDesc;
+    document.getElementById('result-tokuten-title').textContent = data.toktenTitle;
+    document.getElementById('result-tokuten-text').textContent = data.toktenText;
+    showScreen('screen-result');
+  }, 2800);
+}
+</script>
+</body>
+</html>
